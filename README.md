@@ -3,8 +3,8 @@ Realizado por Cristina Tenezaca y Daniela Cuesta.
 
 ## SENSORES Y MATERIALES UTILIZADOS
 
-• Arduino UNO
-• Led RGB
+• Arduino UNO  
+• Led RGB  
 • Ultrasonidos  
 • Motores x4  
 • Infrarrojos  
