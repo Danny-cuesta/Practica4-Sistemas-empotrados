@@ -14,7 +14,7 @@ Por último también debe detercar obstáculos, dicho obstáculo será el final 
 • Motores x4  
 • Infrarrojos  
 • Giroscopio  
-• ESP32 CAM con cámara (integra Bluetooth y Bluetooth)  
+• ESP32 CAM con cámara (integra Wi-Fi y Bluetooth)  
 
 ## DETALLES DEL CÓDIGO
 
