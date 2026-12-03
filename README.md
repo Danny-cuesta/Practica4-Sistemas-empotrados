@@ -1,4 +1,4 @@
-# PRÁCTICA 4 - Coche sigue lineas
+# PRÁCTICA 4 - Coche sigue líneas
 Realizado por Cristina Tenezaca y Daniela Cuesta.
 
 ## OBJETIVO DE LA PŔACTICA
