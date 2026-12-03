@@ -1,5 +1,7 @@
-# Practica4-Sistemas-empotrados
+# PRÁCTICA 4 - Coche sigue lineas
 Realizado por Cristina Tenezaca y Daniela Cuesta.
+
+## OBJETIVO DE LA PŔACTICA
 
 ## SENSORES Y MATERIALES UTILIZADOS
 
