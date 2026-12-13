@@ -31,6 +31,7 @@
 #define PIN_ITR20001_LEFT   3
 #define PIN_ITR20001_MIDDLE 2
 #define PIN_ITR20001_RIGHT  1
+#define UMBRAL_INFRARROJO 540
 
 //--SENSOR ULTRASONIDOS
 #define TRIG_PIN 13  
@@ -86,6 +87,10 @@ void setup() {
   //--WIFI
 
   Serial.begin(115200);
+
+  delay(1000);
+  Serial.println("ARRANCO");
+
   initWiFi();
   mqtt.setServer("193.147.79.117", 21883);
 
@@ -150,12 +155,9 @@ void loop() {
 
   delay(200);
 
-  //--Si detecta la linea negra, se mueve
-  //if (cen > UMBRAL) {
-  //  Serial.println("El central ve NEGRO");
-  //} else {
-  //  Serial.println("El central ve BLANCO");
-  //}
+  bool izqNegro = izq > UMBRAL_INFRARROJO;
+  bool cenNegro = cen > UMBRAL_INFRARROJO;
+  bool derNegro = der > UMBRAL_INFRARROJO;
 
 
 
