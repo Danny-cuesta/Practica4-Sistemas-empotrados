@@ -28,9 +28,9 @@
 #define PIN_Motor_PWMB 6 //--> Analog output [0-255]. It provides speed
 
 //--SENSOR INFRARROJO
-//#define PIN_ITR20001_LEFT   A2
-//#define PIN_ITR20001_MIDDLE A1
-//#define PIN_ITR20001_RIGHT  A0
+#define PIN_ITR20001_LEFT   3
+#define PIN_ITR20001_MIDDLE 2
+#define PIN_ITR20001_RIGHT  1
 
 //--SENSOR ULTRASONIDOS
 #define TRIG_PIN 13  
@@ -73,7 +73,7 @@ void initWiFi() {
 //--FUNCIÓN DE INICIO
 void setup() {
 
-  Serial.begin(9600);
+  //Serial.begin(9600);
   //--Definir variables de MOTORES
   pinMode(PIN_Motor_STBY, OUTPUT);
   pinMode(PIN_Motor_AIN_1, OUTPUT);
@@ -140,15 +140,24 @@ void loop() {
 
 
   //--Infrarrojos
-  //int izq = analogRead(PIN_ITR20001_LEFT);
-  //int cen = analogRead(PIN_ITR20001_MIDDLE);
-  //int der = analogRead(PIN_ITR20001_RIGHT);
+  int izq = analogRead(PIN_ITR20001_LEFT);
+  int cen = analogRead(PIN_ITR20001_MIDDLE);
+  int der = analogRead(PIN_ITR20001_RIGHT);
 
-  //Serial.print("Izq: ");  Serial.print(izq);
-  //Serial.print("  Cen: "); Serial.print(cen);
-  //Serial.print("  Der: "); Serial.println(der);
+  Serial.print("Izq: ");  Serial.print(izq);
+  Serial.print("  Cen: "); Serial.print(cen);
+  Serial.print("  Der: "); Serial.println(der);
 
-  //delay(200);
+  delay(200);
+
+  //--Si detecta la linea negra, se mueve
+  //if (cen > UMBRAL) {
+  //  Serial.println("El central ve NEGRO");
+  //} else {
+  //  Serial.println("El central ve BLANCO");
+  //}
+
 
 
 }
+
