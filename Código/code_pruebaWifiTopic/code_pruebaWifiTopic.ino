@@ -1,8 +1,8 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 
-const char* ssid = "DIGIFIBRA-PLUS-xGyF";
-const char* password = "FtdHxfuKbk";
+const char* ssid = "Xiaomi_Cris_Danny";
+const char* password = "chookity pah";
 const char* TOPIC = "/SETR/2026/14/";
 
 WiFiClient wifi;
