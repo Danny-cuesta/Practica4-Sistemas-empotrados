@@ -18,6 +18,8 @@ Por último también debe detercar obstáculos, dicho obstáculo será el final 
 
 ## DETALLES DEL CÓDIGO
 
+Tenemos dos códigos, el del **WiFi** para conectar el coche a los datos del móvil y que se puedan mandar los mensajes mediante el tópic, y el de los **sensores del coche** donde se definirá todo el algoritmo sigue líneas.
+
 ## VIDEOS DEL FUNCIONAMIENTO
 
 
