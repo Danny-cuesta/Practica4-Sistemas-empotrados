@@ -1,6 +1,7 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 
+//--Constantes necesarias para conectarse a la red
 const char* ssid = "Xiaomi_Cris_Danny";
 const char* password = "chookity pah";
 const char* TOPIC = "/SETR/2026/14/";
@@ -8,7 +9,19 @@ const char* TOPIC = "/SETR/2026/14/";
 WiFiClient wifi;
 PubSubClient mqtt(wifi);
 
+const char* TEAM_NAME = "RAPIDASYFURIOSAS";
+const char* TEAM_ID   = "14";
+
+String line = ""; //--> Variable para procesar la palabra que llegue por el Serial monitor y montar un mensaje u otro
+
+
+//---------------------------------------------------------------------------------------------------------------------------------
+
+
+//--FUNCIÓN DE INICIO
 void setup() {
+
+  //--Conectarse al wifi
   Serial.begin(115200);
   WiFi.mode(WIFI_STA);
   WiFi.begin(ssid, password);
@@ -19,18 +32,118 @@ void setup() {
   }
   Serial.println(WiFi.localIP());
   mqtt.setServer("193.147.79.117", 21883);
+
 }
 
+
+//---------------------------------------------------------------------------------------------------------------------------------
+
+
+//--FUNCIÓN BUCLE
 void loop() {
+
+  //--Comprobar si se ha conectado
   if (!mqtt.connected()) {
     mqtt.connect("prueba_equipo_14");
   }
   mqtt.loop();
 
-  if (mqtt.publish(TOPIC, "hola desde el coche")) {
-    Serial.println("Mensaje enviado");
-  } else {
-    Serial.println("Fallo al enviar");
+  //--Comprobar constantemente si datos pendientes de leer en el puerto serie
+  while(Serial.available()){
+    char c = Serial.read(); //--> Guardar el caracter que reciba en cada vuelta
+
+    if (c == '\n') { //--> Si es un salto de línea, se ha llegado al final
+      procesarLinea(line);
+      line = ""; //--> Fin de la linea
+    }
+    else {
+      line += c; //--> Montar la linea
+    }
   }
-  delay(4000);
+
 }
+
+
+//---------------------------------------------------------------------------------------------------------------------------------
+
+
+//--Función para procesar la línea que llegue por el Serial monitor
+void procesarLinea(String word){
+
+  word.trim(); //--> Quita espacios y sobrantes
+
+  //--MENSAJE DE INICIO DE LA VUELTA
+  if (word == "START_LAP"){
+    sendSimple("START_LAP");
+  }
+
+  //--MENSAJE DE FIN DE LA VUELTA
+  else if(word == "END_LAP"){
+    sendTime("END_LAP", 0) //--> * Cambiar *
+  }
+
+  //--MENSAJE DE OBSTÁCULO DETECTADO
+  else if(word == "OBSTACLE_DETECTED"){
+    sendDistance(0) //--> * Cambiar *
+  }
+
+  //--MENSAJE DE LÍNEA PERDIDA
+  else if(word == "LINE_LOST"){
+    sendSimple("LINE_LOST");
+  }
+
+  //--MENSAJE DE PING
+  else if(word == "PING"){
+    sendTime("PING", 0) //--> * Cambiar *
+  }
+
+  //--Mensaje no detectado
+  else{
+
+  }
+
+
+}
+
+
+//---------------------------------------------------------------------------------------------------------------------------------
+
+
+//--MONTAMOS Y PUBLICAMOS LOS MENSAJES
+
+
+//--Función para enviar un mensaje sin valores
+void sendSimple(const char* action){
+
+  char message[160]; //--> Reservar memoria para el mensaje
+
+  //--Montar el mensaje simple
+  snprintf(message, sizeof(message), "{\"team_name\":\"%s\",\"id\":\"%s\",\"action\":\"%s\"}", TEAM_NAME, TEAM_ID, action);
+
+  mqtt.publish(TOPIC, message); //--> Publicar el mensaje
+
+}
+
+
+//--Función que monta el mensaje con valor extra: tiempo
+void sendTime(const char* action, unsigned long tiempo) {
+
+  //--Mismo procedimiento que la función anterior
+
+  char message[180];
+  snprintf(message, sizeof(message), "{\"team_name\":\"%s\",\"id\":\"%s\",\"action\":\"%s\",\"time\":%lu}", TEAM_NAME, TEAM_ID, action, tiempo);
+  mqtt.publish(TOPIC, message);
+
+}
+
+
+//--Función que monta el mensaje con valor extra: distancia (el del obstáculo detectado)
+void sendDistance(unsigned long distancia) {
+
+  char message[180];
+  snprintf(message, sizeof(message),
+    "{\"team_name\":\"%s\",\"id\":\"%s\",\"action\":\"OBSTACLE_DETECTED\",\"distance\":%lu}", TEAM_NAME, TEAM_ID, distancia);
+  mqtt.publish(TOPIC, message);
+
+}
+
