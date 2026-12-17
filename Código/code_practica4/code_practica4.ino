@@ -31,6 +31,8 @@
 #define TRIG_PIN 13  
 #define ECHO_PIN 12  
 
+bool comienzo = true; //--> Empieza directamente
+
 
 //---------------------------------------------------------------------------------------------------------------------------------
 
@@ -60,7 +62,12 @@ void loop() {
 
   digitalWrite(PIN_Motor_STBY, HIGH); //--> Enable, activa los motores
 
+  if (comienzo == true){
+    Serial.println("START_LAP"); //--> Inicio de la vuelta
+    comienzo = false;
 
+  }
+  
   //--Infrarrojos
   int izq = analogRead(PIN_ITR20001_LEFT);
   int cen = analogRead(PIN_ITR20001_MIDDLE);
@@ -81,7 +88,6 @@ void loop() {
 
   //--GIRO IZQUIERDA
   if (izqNegro == true){
-    Serial.println("Izquierda"); 
     //--Right Side
     digitalWrite(PIN_Motor_AIN_1, HIGH);
     analogWrite(PIN_Motor_PWMA, VEL);
@@ -92,7 +98,6 @@ void loop() {
 
   //--RECTO
   else if (cenNegro == true){
-    Serial.println("Recto"); 
     //--Right Side
     digitalWrite(PIN_Motor_AIN_1, HIGH);
     analogWrite(PIN_Motor_PWMA, VEL);
@@ -103,7 +108,6 @@ void loop() {
 
   //--GIRO DERECHA
   else if (derNegro == true){
-    Serial.println("Derecha"); 
     //--Right Side
     digitalWrite(PIN_Motor_AIN_1, LOW);
     analogWrite(PIN_Motor_PWMA, 0);
@@ -114,7 +118,8 @@ void loop() {
 
   //--NO HAY LINEA
   else{
-    Serial.println("No hay línea"); 
+    Serial.println("LINE_LOST"); 
+
     //--Right Side
     digitalWrite(PIN_Motor_AIN_1, LOW);
     analogWrite(PIN_Motor_PWMA, 0);
