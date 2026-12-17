@@ -12,7 +12,7 @@
 #define PIN_Motor_STBY 3 //--> Enable/Disable motor control
                          //       HIGH: motor control enabled
                          //       LOW: motor control disabled
-#define VEL 50 //--> Velocidad de los motores
+#define VEL 60 //--> Velocidad de los motores
 // Group A Motors (Right Side)
 #define PIN_Motor_AIN_1 7 //--> Digital output. HIGH: Forward, LOW: Backward
 #define PIN_Motor_PWMA 5 //--> Analog output [0-255]. It provides speed
@@ -29,10 +29,18 @@
 
 //--SENSOR ULTRASONIDOS
 #define TRIG_PIN 13  
-#define ECHO_PIN 12  
+#define ECHO_PIN 12 
+
+//--Para medir la distancia
+const float V_SOUND_AIR = 0.0343f; // cm/us
+float distance = 0.0f;   
+long duration  = 0;  
 
 bool comienzo = true; //--> Empieza directamente
+bool lineaPerdida = false;   // variable global
 
+String msg = "";      // aquí voy juntando las letras que llegan
+bool listo = false;   // ¿ya me han dicho READY?
 
 //---------------------------------------------------------------------------------------------------------------------------------
 
@@ -47,8 +55,26 @@ void setup() {
   pinMode(PIN_Motor_PWMA, OUTPUT);
   pinMode(PIN_Motor_BIN_1, OUTPUT);
   pinMode(PIN_Motor_PWMB, OUTPUT);
-  
 
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  
+  digitalWrite(TRIG_PIN, LOW);
+
+  //--Bucle para detectar cuando se ejecuta el esp32 y que se pueda imprimir el mensaje de inicio
+  while (!listo) {                     // repite hasta que listo sea true
+  if (Serial.available()) {          // ¿ha llegado algo por el cable?
+    char c = Serial.read();          // leo UNA letra
+
+    if (c == '\n') {                 // ¿es el salto de línea? → fin de la palabra
+      msg.trim();                    // limpio espacios y el '\r'
+      if (msg == "READY") listo = true;  // ¿la palabra es READY? → salgo del bucle
+      msg = "";                      // vacío para empezar de cero
+    } else {
+      msg += c;                      // si no es salto de línea, añado la letra
+    }
+  }
+}
 
 }
 
@@ -59,7 +85,14 @@ void setup() {
 //--FUNCIÓN BUCLE
 void loop() {
 
+  //--Generamos pulsos en el disparador
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
 
+  //--Leer el pulso de duración y la distancia
+  duration = pulseIn(ECHO_PIN, HIGH);
+  distance = (duration * V_SOUND_AIR) / 2.0f; 
   digitalWrite(PIN_Motor_STBY, HIGH); //--> Enable, activa los motores
 
   if (comienzo == true){
@@ -73,37 +106,57 @@ void loop() {
   int cen = analogRead(PIN_ITR20001_MIDDLE);
   int der = analogRead(PIN_ITR20001_RIGHT);
 
-  Serial.print("Izq: ");  Serial.print(izq);
-  Serial.print("  Cen: "); Serial.print(cen);
-  Serial.print("  Der: "); Serial.println(der);
-
-  delay(200);
-
   //--Variables de condición para detectar la línea negra (que supere el umbral)
   bool izqNegro = izq > UMBRAL_INFRARROJO;
   bool cenNegro = cen > UMBRAL_INFRARROJO;
   bool derNegro = der > UMBRAL_INFRARROJO;
 
-  //--Hacer condiciones a partir de aquí para que si detecta la línea se mueva
+  bool hayLinea = izqNegro || cenNegro || derNegro;
 
-  //--GIRO IZQUIERDA
-  if (izqNegro == true){
+  if (hayLinea) {
+    lineaPerdida = false; //--> Detecta la línea
+  }
+  else if (!lineaPerdida) {    //--> La pierde
+    Serial.println("LINE_LOST");
+    lineaPerdida = true;
+  }
+
+
+  //--Si detecta un obstáculo, se para
+  if(distance < 5){
     //--Right Side
-    digitalWrite(PIN_Motor_AIN_1, HIGH);
-    analogWrite(PIN_Motor_PWMA, VEL);
+    digitalWrite(PIN_Motor_AIN_1, LOW);
+    analogWrite(PIN_Motor_PWMA, 0);
     //--Left Side
     digitalWrite(PIN_Motor_BIN_1, LOW);
     analogWrite(PIN_Motor_PWMB, 0);
   }
 
-  //--RECTO
-  else if (cenNegro == true){
+  Serial.print("Distance: ");
+  Serial.print(distance, 2);//--> Muestra 2 decimales para mayor exactitud
+  Serial.println(" cm");
+
+
+  //--Condiciones para que si detecta la línea se mueva
+
+  //--GIRO IZQUIERDA
+  if (cenNegro == true){
     //--Right Side
     digitalWrite(PIN_Motor_AIN_1, HIGH);
     analogWrite(PIN_Motor_PWMA, VEL);
     //--Left Side
     digitalWrite(PIN_Motor_BIN_1, HIGH);
     analogWrite(PIN_Motor_PWMB, VEL);
+  }
+
+  //--RECTO
+  else if (izqNegro == true){
+    //--Right Side
+    digitalWrite(PIN_Motor_AIN_1, HIGH);
+    analogWrite(PIN_Motor_PWMA, VEL);
+    //--Left Side
+    digitalWrite(PIN_Motor_BIN_1, LOW);
+    analogWrite(PIN_Motor_PWMB, 0);
   }
 
   //--GIRO DERECHA
@@ -118,7 +171,7 @@ void loop() {
 
   //--NO HAY LINEA
   else{
-    Serial.println("LINE_LOST"); 
+    //Serial.println("LINE_LOST"); 
 
     //--Right Side
     digitalWrite(PIN_Motor_AIN_1, LOW);
@@ -130,5 +183,4 @@ void loop() {
 
 
 }
-
 
