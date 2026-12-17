@@ -1,6 +1,10 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 
+//--Para la comunicación
+#define RXD2 33
+#define TXD2 4
+
 //--Constantes necesarias para conectarse a la red
 const char* ssid = "Xiaomi_Cris_Danny";
 const char* password = "chookity pah";
@@ -13,7 +17,7 @@ const char* TEAM_NAME = "RAPIDASYFURIOSAS";
 const char* TEAM_ID   = "14";
 
 String line = ""; //--> Variable para procesar la palabra que llegue por el Serial monitor y montar un mensaje u otro
-
+bool avisado = false; // --> Avisa cuando el esp32 está preparado
 
 //---------------------------------------------------------------------------------------------------------------------------------
 
@@ -21,8 +25,11 @@ String line = ""; //--> Variable para procesar la palabra que llegue por el Seri
 //--FUNCIÓN DE INICIO
 void setup() {
 
+  Serial.begin(9600);
+  //--Para la comunicación con el arduino UNO
+  Serial2.begin(9600, SERIAL_8N1, RXD2, TXD2);
+
   //--Conectarse al wifi
-  Serial.begin(115200);
   WiFi.mode(WIFI_STA);
   WiFi.begin(ssid, password);
   Serial.print("Connecting to WiFi ..");
@@ -48,9 +55,15 @@ void loop() {
   }
   mqtt.loop();
 
+  //--Si se ha conectado correctamente avisa al Arduino
+  if (mqtt.connected() && !avisado) {
+    Serial2.println("READY");
+    avisado = true;
+  }
+
   //--Comprobar constantemente si datos pendientes de leer en el puerto serie
-  while(Serial.available()){
-    char c = Serial.read(); //--> Guardar el caracter que reciba en cada vuelta
+  while(Serial2.available()){
+    char c = Serial2.read(); //--> Guardar el caracter que reciba en cada vuelta
 
     if (c == '\n') { //--> Si es un salto de línea, se ha llegado al final
       procesarLinea(line);
@@ -79,12 +92,12 @@ void procesarLinea(String word){
 
   //--MENSAJE DE FIN DE LA VUELTA
   else if(word == "END_LAP"){
-    sendTime("END_LAP", 0) //--> * Cambiar *
+    sendTime("END_LAP", 0); //--> * Cambiar *
   }
 
   //--MENSAJE DE OBSTÁCULO DETECTADO
   else if(word == "OBSTACLE_DETECTED"){
-    sendDistance(0) //--> * Cambiar *
+    sendDistance(0); //--> * Cambiar *
   }
 
   //--MENSAJE DE LÍNEA PERDIDA
@@ -94,14 +107,10 @@ void procesarLinea(String word){
 
   //--MENSAJE DE PING
   else if(word == "PING"){
-    sendTime("PING", 0) //--> * Cambiar *
+    sendTime("PING", 0); //--> * Cambiar *
   }
 
-  //--Mensaje no detectado
-  else{
-
-  }
-
+  else{}
 
 }
 
@@ -118,7 +127,7 @@ void sendSimple(const char* action){
   char message[160]; //--> Reservar memoria para el mensaje
 
   //--Montar el mensaje simple
-  snprintf(message, sizeof(message), "{\"team_name\":\"%s\",\"id\":\"%s\",\"action\":\"%s\"}", TEAM_NAME, TEAM_ID, action);
+  snprintf(message, sizeof(message), "\n{\n\"team_name\":\"%s\",\n\"id\":\"%s\",\n\"action\":\"%s\"\n}\n", TEAM_NAME, TEAM_ID, action);
 
   mqtt.publish(TOPIC, message); //--> Publicar el mensaje
 
@@ -131,7 +140,7 @@ void sendTime(const char* action, unsigned long tiempo) {
   //--Mismo procedimiento que la función anterior
 
   char message[180];
-  snprintf(message, sizeof(message), "{\"team_name\":\"%s\",\"id\":\"%s\",\"action\":\"%s\",\"time\":%lu}", TEAM_NAME, TEAM_ID, action, tiempo);
+  snprintf(message, sizeof(message), "\n{\n\"team_name\":\"%s\",\n\"id\":\"%s\",\n\"action\":\"%s\",\n\"time\":%lu\n}\n", TEAM_NAME, TEAM_ID, action, tiempo);
   mqtt.publish(TOPIC, message);
 
 }
@@ -141,8 +150,7 @@ void sendTime(const char* action, unsigned long tiempo) {
 void sendDistance(unsigned long distancia) {
 
   char message[180];
-  snprintf(message, sizeof(message),
-    "{\"team_name\":\"%s\",\"id\":\"%s\",\"action\":\"OBSTACLE_DETECTED\",\"distance\":%lu}", TEAM_NAME, TEAM_ID, distancia);
+  snprintf(message, sizeof(message), "\n{\n\"team_name\":\"%s\",\n\"id\":\"%s\",\n\"action\":\"OBSTACLE_DETECTED\",\n\"distance\":%lu\n}\n", TEAM_NAME, TEAM_ID, distancia);
   mqtt.publish(TOPIC, message);
 
 }
