@@ -22,7 +22,7 @@ Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por WiFi
 
 ### MENSAJES REALIZADOS
 
-Todo evento que le pase al coche o lo que detecte, lo comunicará por mensaje desde el código del Arduino al Esp32, mediante la **comunicación Serial** y también necesitamos la **comunicación IoT** para que los mensajes se envíen desde la terminal (que funcionará como servidor) y que el coche se pueda comunicar desconectado.
+Todo evento que le pase al coche o lo que detecte, lo comunicará por mensaje desde el código del Arduino al Esp32, mediante la **comunicación Serial** y también necesitamos la **comunicación IoT** con MQTT para que los mensajes se envíen desde la terminal (que funcionará como servidor) y que el coche se pueda comunicar desconectado.
 
 **- INICIO**  
 Al inicio de la vuelta manda un mensaje de que ha comenzado el circuito, lo manda una única vez por vuelta, hasta que vuelve a empezar.
