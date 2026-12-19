@@ -7,7 +7,7 @@ El propósito de esta práctica es programar un coche que siga una línea y la r
 Por último también debe detercar obstáculos, dicho obstáculo será el final del circuito.
 
 ## SENSORES Y MATERIALES UTILIZADOS
-
+ 
 • Arduino UNO  
 • Led RGB  
 • Ultrasonidos  
@@ -20,10 +20,10 @@ Por último también debe detercar obstáculos, dicho obstáculo será el final 
 
 Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por WiFi por la red para que se puedan mandar los mensajes mediante el tópic, y el del **Arduino** donde se leerán los sensores del coche y se definirá todo el algoritmo sigue líneas.
 
-### ESP32
+### • ESP32
 Definimos todas las constantes necesarias para conectarnos a la red. Para la comunicación con el arduino necesitamos Serial2. Por otro lado, en el bucle loop, comprobamos si se ha conectado, y verificamos constantemente si le han llegado caracteres desde el arduino por el serial monitor, procesa la palabra y en función del comando que se trate, mandamos un mensaje u otro por el MQTT.
 
-### ARDUINO
+### • ARDUINO
 
 
 ### MENSAJES REALIZADOS
