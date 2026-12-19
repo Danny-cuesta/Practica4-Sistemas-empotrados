@@ -18,7 +18,7 @@ Por último también debe detercar obstáculos, dicho obstáculo será el final 
 
 ## DETALLES DEL CÓDIGO 
 
-Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por WiFi por la red para que se puedan mandar los mensajes mediante el tópic, y el del **Arduino** donde se leerán los sensores del coche y se definirá todo el algoritmo sigue líneas.
+Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por **WiFi** por la red para que se puedan mandar los mensajes mediante el tópic, y el del **Arduino** donde se leerán los **sensores del coche** y se definirá todo el algoritmo sigue líneas.
 
 ### • ESP32
 Definimos todas las constantes necesarias para conectarnos a la red. Para la comunicación con el arduino necesitamos Serial2.  
