@@ -3,7 +3,7 @@ Realizado por Cristina Tenezaca y Daniela Cuesta.
 
 ## OBJETIVO DE LA PŔACTICA
 
-El propósito de esta práctica es programar un coche que siga una línea y la recorra lo más rápido posible, si el robot pierde la línea, deberá buscarla para volkver a ella. Se utilizará la comunicación serie entre ESP32 y Arduino UNO y la comunicación IoT a través de MQTT.  
+El propósito de esta práctica es programar un coche que siga una línea y la recorra lo más rápido posible, si el robot pierde la línea, deberá parar o buscarla para volver a ella. Se utilizará la comunicación serie entre ESP32 y Arduino UNO y la comunicación IoT a través de MQTT.  
 Por último también debe detercar obstáculos, dicho obstáculo será el final del circuito.
 
 ## SENSORES Y MATERIALES UTILIZADOS
@@ -18,9 +18,29 @@ Por último también debe detercar obstáculos, dicho obstáculo será el final 
 
 ## DETALLES DEL CÓDIGO
 
-Tenemos dos códigos, el del **WiFi** para conectar el coche a los datos del móvil y que se puedan mandar los mensajes mediante el tópic, y el de los **sensores del coche** donde se definirá todo el algoritmo sigue líneas.
+Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por WiFi por la red para que se puedan mandar los mensajes mediante el tópic, y el del **Arduino** donde se leerán los sensores del coche y se definirá todo el algoritmo sigue líneas.
 
-## VIDEOS DEL FUNCIONAMIENTO
+### MENSAJES REALIZADOS
+
+Todo evento que le pase al coche o lo que detecte, lo comunicará por mensaje desde el código del Arduino al Esp32, mediante la **comunicación Serial** y también necesitamos la **comunicación loT** para que los mensajes se envíen desde la terminal (que funcionará como servidor) y que el coche se pueda comunicar desconectado.
+
+**INICIO**  
+Al inicio de la vuelta manda un mensaje de que ha comenzado el circuito, lo manda una única vez por vuelta, hasta que vuelve a empezar.
+
+
+**OBSTÁCULO DETECTADO**  
+Cuando detecta algo a menos de 10 cm, se para y manda un mensaje para avisar al servidor.
+
+
+**LÍNEA PERDIDA**  
+Avisa cuando pierde la línea y en nuestro caso, se para.
+
+
+**FINAL**  
+Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito y también se para.
+
+
+## VIDEOS Y PRUEBAS DEL FUNCIONAMIENTO
 
 
 
