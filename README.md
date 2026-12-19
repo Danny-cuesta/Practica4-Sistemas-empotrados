@@ -20,6 +20,12 @@ Por último también debe detercar obstáculos, dicho obstáculo será el final 
 
 Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por WiFi por la red para que se puedan mandar los mensajes mediante el tópic, y el del **Arduino** donde se leerán los sensores del coche y se definirá todo el algoritmo sigue líneas.
 
+### ESP32
+Definimos todas las constantes necesarias para conectarnos a la red. Para la comunicación con el arduino necesitamos Serial2. Por otro lado, en el bucle loop, comprobamos si se ha conectado, y verificamos constantemente si le han llegado caracteres desde el arduino por el serial monitor, procesa la palabra y en función del comando que se trate, mandamos un mensaje u otro por el MQTT.
+
+### ARDUINO
+
+
 ### MENSAJES REALIZADOS
 
 Todo evento que le pase al coche o lo que detecte, lo comunicará por mensaje desde el código del Arduino al Esp32, mediante la **comunicación Serial** y también necesitamos la **comunicación IoT** con MQTT para que los mensajes se envíen desde la terminal (que funcionará como servidor) y que el coche se pueda comunicar desconectado.
