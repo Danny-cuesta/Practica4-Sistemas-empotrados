@@ -24,19 +24,19 @@ Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por WiFi
 
 Todo evento que le pase al coche o lo que detecte, lo comunicará por mensaje desde el código del Arduino al Esp32, mediante la **comunicación Serial** y también necesitamos la **comunicación loT** para que los mensajes se envíen desde la terminal (que funcionará como servidor) y que el coche se pueda comunicar desconectado.
 
-**INICIO**  
+**- INICIO**  
 Al inicio de la vuelta manda un mensaje de que ha comenzado el circuito, lo manda una única vez por vuelta, hasta que vuelve a empezar.
 
 
-**OBSTÁCULO DETECTADO**  
+**- OBSTÁCULO DETECTADO**  
 Cuando detecta algo a menos de 10 cm, se para y manda un mensaje para avisar al servidor.
 
 
-**LÍNEA PERDIDA**  
+**- LÍNEA PERDIDA**  
 Avisa cuando pierde la línea y en nuestro caso, se para.
 
 
-**FINAL**  
+**- FINAL**  
 Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito y también se para.
 
 
