@@ -36,11 +36,14 @@ const float V_SOUND_AIR = 0.0343f; // cm/us
 float distance = 0.0f;   
 long duration  = 0;  
 
-bool comienzo = true; //--> Empieza directamente
+bool comienzo = false; //--> El robot aún no ha empezado a moverse
 bool lineaPerdida = false;   // variable global
 
-String msg = "";      // aquí voy juntando las letras que llegan
+String line = "";      // aquí voy juntando las letras que llegan
 bool listo = false;   // ¿ya me han dicho READY?
+
+bool obstaculo = false; // cambia cuando se detecta un osbtáculo
+bool fin = false;
 
 //---------------------------------------------------------------------------------------------------------------------------------
 
@@ -62,18 +65,18 @@ void setup() {
   digitalWrite(TRIG_PIN, LOW);
 
   //--Bucle para detectar cuando se ejecuta el esp32 y que se pueda imprimir el mensaje de inicio
-  while (!listo) {                     // repite hasta que listo sea true
-  if (Serial.available()) {          // ¿ha llegado algo por el cable?
-    char c = Serial.read();          // leo UNA letra
+  while (!listo) {                     
+    if (Serial.available()) { 
+      char c = Serial.read(); 
 
-    if (c == '\n') {                 // ¿es el salto de línea? → fin de la palabra
-      msg.trim();                    // limpio espacios y el '\r'
-      if (msg == "READY") listo = true;  // ¿la palabra es READY? → salgo del bucle
-      msg = "";                      // vacío para empezar de cero
-    } else {
-      msg += c;                      // si no es salto de línea, añado la letra
+      if (c == '\n') { // ¿es el salto de línea? → fin de la palabra
+        line.trim(); // limpio espacios y el '\r'
+        if (line == "READY") listo = true;// ¿la palabra es READY? → salgo del bucle
+        line = ""; // vacío para empezar de cero
+      } else {
+        line += c; // si no es salto de línea, añado la letra
+      }
     }
-  }
 }
 
 }
@@ -95,9 +98,9 @@ void loop() {
   distance = (duration * V_SOUND_AIR) / 2.0f; 
   digitalWrite(PIN_Motor_STBY, HIGH); //--> Enable, activa los motores
 
-  if (comienzo == true){
+  if (comienzo == false){
     Serial.println("START_LAP"); //--> Inicio de la vuelta
-    comienzo = false;
+    comienzo = true;
 
   }
   
@@ -121,66 +124,77 @@ void loop() {
     lineaPerdida = true;
   }
 
-
-  //--Si detecta un obstáculo, se para
-  if(distance < 5){
-    //--Right Side
-    digitalWrite(PIN_Motor_AIN_1, LOW);
-    analogWrite(PIN_Motor_PWMA, 0);
-    //--Left Side
-    digitalWrite(PIN_Motor_BIN_1, LOW);
-    analogWrite(PIN_Motor_PWMB, 0);
-  }
-
   Serial.print("Distance: ");
   Serial.print(distance, 2);//--> Muestra 2 decimales para mayor exactitud
   Serial.println(" cm");
 
+  if(fin == false){
+    //--Si detecta un obstáculo, se para
+    if(distance < 10){
+      obstaculo = true;
+      Serial.print("OBSTACLE_DETECTED:");
+      Serial.println(distance);
+      //--Right Side
+      digitalWrite(PIN_Motor_AIN_1, LOW);
+      analogWrite(PIN_Motor_PWMA, 0);
+      //--Left Side
+      digitalWrite(PIN_Motor_BIN_1, LOW);
+      analogWrite(PIN_Motor_PWMB, 0);    
+    }
+    if(obstaculo == true){
+      Serial.println("END_LAP");
+      fin = true; 
+    }
+    
+    //--Condiciones para que si detecta la línea se mueva
 
-  //--Condiciones para que si detecta la línea se mueva
+    if(obstaculo == false){ // Si hay un obstaculo delante dejamos de comprobar si hay linea
 
-  //--GIRO IZQUIERDA
-  if (cenNegro == true){
-    //--Right Side
-    digitalWrite(PIN_Motor_AIN_1, HIGH);
-    analogWrite(PIN_Motor_PWMA, VEL);
-    //--Left Side
-    digitalWrite(PIN_Motor_BIN_1, HIGH);
-    analogWrite(PIN_Motor_PWMB, VEL);
+      //--GIRO IZQUIERDA
+      if (cenNegro == true){
+        //--Right Side
+        digitalWrite(PIN_Motor_AIN_1, HIGH);
+        analogWrite(PIN_Motor_PWMA, VEL);
+        //--Left Side
+        digitalWrite(PIN_Motor_BIN_1, HIGH);
+        analogWrite(PIN_Motor_PWMB, VEL);
+      }
+
+      //--RECTO
+      else if (izqNegro == true){
+        //--Right Side
+        digitalWrite(PIN_Motor_AIN_1, HIGH);
+        analogWrite(PIN_Motor_PWMA, VEL);
+        //--Left Side
+        digitalWrite(PIN_Motor_BIN_1, LOW);
+        analogWrite(PIN_Motor_PWMB, 0);
+      }
+
+      //--GIRO DERECHA
+      else if (derNegro == true){
+        //--Right Side
+        digitalWrite(PIN_Motor_AIN_1, LOW);
+        analogWrite(PIN_Motor_PWMA, 0);
+        //--Left Side
+        digitalWrite(PIN_Motor_BIN_1, HIGH);
+        analogWrite(PIN_Motor_PWMB, VEL);
+      }
+
+      //--NO HAY LINEA
+      else{
+        //Serial.println("LINE_LOST"); 
+
+        //--Right Side
+        digitalWrite(PIN_Motor_AIN_1, LOW);
+        analogWrite(PIN_Motor_PWMA, 0);
+        //--Left Side
+        digitalWrite(PIN_Motor_BIN_1, LOW);
+        analogWrite(PIN_Motor_PWMB, 0);
+      }
+
+    }
   }
-
-  //--RECTO
-  else if (izqNegro == true){
-    //--Right Side
-    digitalWrite(PIN_Motor_AIN_1, HIGH);
-    analogWrite(PIN_Motor_PWMA, VEL);
-    //--Left Side
-    digitalWrite(PIN_Motor_BIN_1, LOW);
-    analogWrite(PIN_Motor_PWMB, 0);
-  }
-
-  //--GIRO DERECHA
-  else if (derNegro == true){
-    //--Right Side
-    digitalWrite(PIN_Motor_AIN_1, LOW);
-    analogWrite(PIN_Motor_PWMA, 0);
-    //--Left Side
-    digitalWrite(PIN_Motor_BIN_1, HIGH);
-    analogWrite(PIN_Motor_PWMB, VEL);
-  }
-
-  //--NO HAY LINEA
-  else{
-    //Serial.println("LINE_LOST"); 
-
-    //--Right Side
-    digitalWrite(PIN_Motor_AIN_1, LOW);
-    analogWrite(PIN_Motor_PWMA, 0);
-    //--Left Side
-    digitalWrite(PIN_Motor_BIN_1, LOW);
-    analogWrite(PIN_Motor_PWMB, 0);
-  }
-
 
 }
+
 
