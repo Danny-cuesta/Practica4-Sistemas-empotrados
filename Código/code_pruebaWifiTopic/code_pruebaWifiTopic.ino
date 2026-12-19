@@ -6,8 +6,8 @@
 #define TXD2 4
 
 //--Constantes necesarias para conectarse a la red
-const char* ssid = "Xiaomi_Cris_Danny";
-const char* password = "chookity pah";
+const char* ssid = "DIGIFIBRA-xGyF";
+const char* password = "FtdHxfuKbk";
 const char* TOPIC = "/SETR/2026/14/";
 
 WiFiClient wifi;
@@ -18,6 +18,10 @@ const char* TEAM_ID   = "14";
 
 String line = ""; //--> Variable para procesar la palabra que llegue por el Serial monitor y montar un mensaje u otro
 bool avisado = false; // --> Avisa cuando el esp32 está preparado
+
+//--Para saber cuando comienza y acaba el circuito
+unsigned long inicio_circuito;
+unsigned long duracion_circuito;
 
 //---------------------------------------------------------------------------------------------------------------------------------
 
@@ -87,17 +91,22 @@ void procesarLinea(String word){
 
   //--MENSAJE DE INICIO DE LA VUELTA
   if (word == "START_LAP"){
+    inicio_circuito = millis();
     sendSimple("START_LAP");
   }
 
   //--MENSAJE DE FIN DE LA VUELTA
   else if(word == "END_LAP"){
-    sendTime("END_LAP", 0); //--> * Cambiar *
+    duracion_circuito = millis() - inicio_circuito;
+    sendTime("END_LAP", duracion_circuito);
   }
 
   //--MENSAJE DE OBSTÁCULO DETECTADO
-  else if(word == "OBSTACLE_DETECTED"){
-    sendDistance(0); //--> * Cambiar *
+  else if(word.startsWith("OBSTACLE_DETECTED")){
+    int pos = word.indexOf(':');      // posición del ':' dentro del texto
+    String resto = word.substring(pos + 1);  // todo lo que hay después del ':'
+    float n = resto.toFloat();         // ahora es un número de verdad
+    sendDistance(n); // n es la distancia en float
   }
 
   //--MENSAJE DE LÍNEA PERDIDA
@@ -147,11 +156,13 @@ void sendTime(const char* action, unsigned long tiempo) {
 
 
 //--Función que monta el mensaje con valor extra: distancia (el del obstáculo detectado)
-void sendDistance(unsigned long distancia) {
+void sendDistance(float distancia) {
 
   char message[180];
-  snprintf(message, sizeof(message), "\n{\n\"team_name\":\"%s\",\n\"id\":\"%s\",\n\"action\":\"OBSTACLE_DETECTED\",\n\"distance\":%lu\n}\n", TEAM_NAME, TEAM_ID, distancia);
+  snprintf(message, sizeof(message), "\n{\n\"team_name\":\"%s\",\n\"id\":\"%s\",\n\"action\":\"OBSTACLE_DETECTED\",\n\"distance\":%.2f\n}\n", TEAM_NAME, TEAM_ID, distancia);
   mqtt.publish(TOPIC, message);
 
 }
+
+
 
