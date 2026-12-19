@@ -22,10 +22,11 @@ Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por WiFi
 
 ### • ESP32
 Definimos todas las constantes necesarias para conectarnos a la red. Para la comunicación con el arduino necesitamos Serial2.  
-Por otro lado, en el bucle loop, comprobamos si se ha conectado, y verificamos constantemente si le han llegado caracteres desde el arduino por el serial monitor, procesa la palabra y en función del comando que se trate, mandamos un mensaje u otro por el MQTT (a la terminal).
+Por otro lado, en el bucle loop, comprobamos si se ha conectado, y verificamos constantemente si le han llegado caracteres desde el arduino por el serial monitor, procesa la palabra y en función del comando que se trate, mandamos un mensaje u otro por el MQTT (a la terminal). 
 
 ### • ARDUINO
-Primero verificamos si se ha conectado correctamente el Esp32, después mandamos un Serial.print con el inicio de vuelta para que el otro código pueda montar el mensaje. Por otro lado, mediante los tres sensores infra-rojos de la parte de abajo, detecta la línea, si por ejemplo la detecta por el sendor izquierdo, deberá activa los motores de las ruedas derechas y parar los de la izquierda para que realice el giro correcto, lo mismo con el giro contrario, pero al revés, y si detecta la línea por el sensor central, se activarán los motores de todas las ruedas.  
+Primero verificamos si se ha conectado correctamente el Esp32, después mandamos un Serial.print con el inicio de vuelta para que el otro código pueda montar el mensaje.  
+Por otro lado, mediante los tres sensores infra-rojos de la parte de abajo, detecta la línea, si por ejemplo la detecta por el sendor izquierdo, deberá activa los motores de las ruedas derechas y parar los de la izquierda para que realice el giro correcto, lo mismo con el giro contrario, pero al revés, y si detecta la línea por el sensor central, se activarán los motores de todas las ruedas.  
 Mediante el sensor de ultrasonidos, detectará los obstáculos.
 
 ### MENSAJES REALIZADOS
