@@ -11,7 +11,7 @@ Por último también debe detercar obstáculos, dicho obstáculo será el final 
 • Arduino UNO  
 • Led RGB  
 • Ultrasonidos  
-• Motores x4  
+• Motores x4 (por cada rueda)  
 • Infrarrojos  
 • Giroscopio  
 • ESP32 CAM con Wi-Fi y Bluetooth
