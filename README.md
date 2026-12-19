@@ -1,7 +1,7 @@
 # PRÁCTICA 4 - Coche sigue líneas
 Realizado por Cristina Tenezaca y Daniela Cuesta.
 
-## OBJETIVO DE LA PŔACTICA
+## OBJETIVO DE LA PŔACTICA 
 
 El propósito de esta práctica es programar un coche que siga una línea y la recorra lo más rápido posible, si el robot pierde la línea, deberá parar o buscarla para volver a ella. Se utilizará la comunicación serie entre ESP32 y Arduino UNO y la comunicación IoT a través de MQTT.  
 Por último también debe detercar obstáculos, dicho obstáculo será el final del circuito. 
