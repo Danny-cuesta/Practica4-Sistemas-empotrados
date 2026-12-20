@@ -47,6 +47,9 @@ Cuando detecta algo a menos de 10 cm, se para y manda un mensaje para avisar al 
 **- LÍNEA PERDIDA**  
 Avisa cuando pierde la línea y en nuestro caso, se para.
 
+**- PING**
+Cada 4 segundos se irá informando que el robot sigue operativo y funcionando hasta que llegue al final de la vuelta.
+
 
 **- FINAL**  
 Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito y también se para.
