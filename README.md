@@ -30,7 +30,7 @@ Por otro lado, mediante los tres sensores infra-rojos de la parte de abajo, dete
 Mediante el sensor de ultrasonidos, detectará los obstáculos.
 
 **ALGORITMO SIGUE LÍNEAS - P**  
-Hemos implementado la parte **P** del algoritmo **PID** para que el coche gire en función de lo que se ha desviado de la línea, es decir, su error. Debe realizar un giro PROPORCIONAL a su desviación, esto sirve para que el coche vaya mucho más fluido y que él autónomamente sea capaz de corregir los errores de movimiento.
+Hemos implementado la parte **P** del algoritmo **PID** para que el coche gire en función de lo que se ha desviado de la línea, es decir, su error. Debe realizar un giro PROPORCIONAL a su desviación, esto sirve para que el coche vaya mucho más fluido y que él, autónomamente, sea capaz de corregir los errores de movimiento.
 
 ### MENSAJES REALIZADOS
 
