@@ -18,10 +18,13 @@ const char* TEAM_ID   = "14";
 
 String line = ""; //--> Variable para procesar la palabra que llegue por el Serial monitor y montar un mensaje u otro
 bool avisado = false; // --> Avisa cuando el esp32 está preparado
+bool vuelta = false;
 
 //--Para saber cuando comienza y acaba el circuito
 unsigned long inicio_circuito;
 unsigned long duracion_circuito;
+
+unsigned long ultimo_ping; // Para guardar el tiempo del ping anterior
 
 //---------------------------------------------------------------------------------------------------------------------------------
 
@@ -78,6 +81,11 @@ void loop() {
     }
   }
 
+  if(millis() - ultimo_ping >= 4000 && vuelta == true){
+    ultimo_ping = millis(); // Actualizamos el valor del último ping
+    sendTime("PING", millis() - inicio_circuito); // Mandamos el tiempo actual a la función
+  }
+
 }
 
 
@@ -92,12 +100,16 @@ void procesarLinea(String word){
   //--MENSAJE DE INICIO DE LA VUELTA
   if (word == "START_LAP"){
     inicio_circuito = millis();
+    ultimo_ping = millis();
+    vuelta = true; // Comenzamos la vuelta (empezamos a enviar pings)
     sendSimple("START_LAP");
+    sendTime("PING", 0000); // Pasamos directamente el numero cero porque la vuelta no empieza exactamente en el segundo cero (hay un desfase)
   }
 
   //--MENSAJE DE FIN DE LA VUELTA
   else if(word == "END_LAP"){
     duracion_circuito = millis() - inicio_circuito;
+    vuelta = false; // Para que el loop sepa que tiene que dejar de enviar pings (hemos acabado la vuelta)
     sendTime("END_LAP", duracion_circuito);
   }
 
@@ -113,13 +125,6 @@ void procesarLinea(String word){
   else if(word == "LINE_LOST"){
     sendSimple("LINE_LOST");
   }
-
-  //--MENSAJE DE PING
-  else if(word == "PING"){
-    sendTime("PING", 0); //--> * Cambiar *
-  }
-
-  else{}
 
 }
 
@@ -163,6 +168,3 @@ void sendDistance(float distancia) {
   mqtt.publish(TOPIC, message);
 
 }
-
-
-
