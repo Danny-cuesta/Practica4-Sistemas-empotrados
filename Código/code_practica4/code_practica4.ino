@@ -116,21 +116,24 @@ void loop() {
 
   bool hayLinea = izqNegro || cenNegro || derNegro;
 
-  if (hayLinea) {
-    lineaPerdida = false; //--> Detecta la línea
-  }
-  else if (!lineaPerdida) {    //--> La pierde
-    Serial.println("LINE_LOST");
-    lineaPerdida = true;
-  }
+  
 
   Serial.print("Distance: ");
   Serial.print(distance, 2);//--> Muestra 2 decimales para mayor exactitud
   Serial.println(" cm");
 
   if(fin == false){
+
+    if (hayLinea) {
+      lineaPerdida = false; //--> Detecta la línea
+    }
+    else if (!lineaPerdida) {    //--> La pierde
+      Serial.println("LINE_LOST");
+      lineaPerdida = true;
+    }
+
     //--Si detecta un obstáculo, se para
-    if(distance < 10){
+    if(distance < 8){
       obstaculo = true;
       Serial.print("OBSTACLE_DETECTED:");
       Serial.println(distance);
@@ -140,8 +143,8 @@ void loop() {
       //--Left Side
       digitalWrite(PIN_Motor_BIN_1, LOW);
       analogWrite(PIN_Motor_PWMB, 0);    
-    }
-    if(obstaculo == true){
+
+      // Fin del circuito
       Serial.println("END_LAP");
       fin = true; 
     }
@@ -196,5 +199,4 @@ void loop() {
   }
 
 }
-
 
