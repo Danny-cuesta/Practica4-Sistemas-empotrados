@@ -18,7 +18,7 @@ const char* TEAM_ID   = "14";
 
 String line = ""; //--> Variable para procesar la palabra que llegue por el Serial monitor y montar un mensaje u otro
 bool avisado = false; // --> Avisa cuando el esp32 está preparado
-bool vuelta = false;
+bool vuelta = false; // ¿El coche está actualmente en una vuelta?
 
 //--Para saber cuando comienza y acaba el circuito
 unsigned long inicio_circuito;
@@ -103,7 +103,7 @@ void procesarLinea(String word){
     ultimo_ping = millis();
     vuelta = true; // Comenzamos la vuelta (empezamos a enviar pings)
     sendSimple("START_LAP");
-    sendTime("PING", 0000); // Pasamos directamente el numero cero porque la vuelta no empieza exactamente en el segundo cero (hay un desfase)
+    sendTime("PING", 0); // Pasamos directamente el numero cero porque la vuelta no empieza exactamente en el segundo cero (hay un desfase)
   }
 
   //--MENSAJE DE FIN DE LA VUELTA
