@@ -29,6 +29,9 @@ Primero verificamos si se ha conectado correctamente el Esp32, después mandamos
 Por otro lado, mediante los tres sensores infra-rojos de la parte de abajo, detecta la línea, si por ejemplo la detecta por el sendor izquierdo, deberá activa los motores de las ruedas derechas y parar los de la izquierda para que realice el giro correcto, lo mismo con el giro contrario, pero al revés, y si detecta la línea por el sensor central, se activarán los motores de todas las ruedas.  
 Mediante el sensor de ultrasonidos, detectará los obstáculos.
 
+**ALGORITMO SIGUE LÍNEAS - PID**  
+Hemos utilizado el algoritmo PID para que el coche gire en función de lo que se ha desviacdo de la línea, es decir, su error.
+
 ### MENSAJES REALIZADOS
 
 Todo evento que le pase al coche o lo que detecte, lo comunicará por mensaje desde el código del Arduino al Esp32, mediante la **comunicación Serial** y también necesitamos la **comunicación IoT** con MQTT para que los mensajes se envíen desde la terminal (que funcionará como servidor) y que el coche se pueda comunicar desconectado.
