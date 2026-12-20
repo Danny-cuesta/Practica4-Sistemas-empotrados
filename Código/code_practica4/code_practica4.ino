@@ -1,8 +1,6 @@
 //--PRÁCTICA 4 - SISTEMAS EMPOTRADOS
 
 #include "FastLED.h"
-#include <PubSubClient.h>
-
 
 //--LEDs
 #define PIN_RBGLED 4
@@ -26,10 +24,20 @@
 #define PIN_ITR20001_MIDDLE A1  
 #define PIN_ITR20001_RIGHT  A0
 #define UMBRAL_INFRARROJO 450 //--> Límite definido por nosotras para que detecte la línea
+#define UMBRAL_NORM 0.41 //--> Umbral normalizado entre 0 y 1
 
 //--SENSOR ULTRASONIDOS
 #define TRIG_PIN 13  
 #define ECHO_PIN 12 
+
+//--VALOR MEDIO QUE DA CADA SENSOR SOBRE LA LÍNEA
+#define BLANCO 75 
+#define NEGRO  990 
+
+//--Para controlar el error
+float Kp = 60;
+float ultimoError = 0; //--> Sirve para saber hacia qué lado se perdió la línea
+
 
 //--Para medir la distancia
 const float V_SOUND_AIR = 0.0343f; // cm/us
@@ -37,15 +45,28 @@ float distance = 0.0f;
 long duration  = 0;  
 
 bool comienzo = false; //--> El robot aún no ha empezado a moverse
-bool lineaPerdida = false;   // variable global
+bool lineaPerdida = false;
 
-String line = "";      // aquí voy juntando las letras que llegan
-bool listo = false;   // ¿ya me han dicho READY?
+String line = "";      //--> Aquí voy juntando las letras que llegan
+bool listo = false;   //--> ¿ya me han dicho READY?
 
-bool obstaculo = false; // cambia cuando se detecta un osbtáculo
+bool obstaculo = false; //--> Cambia cuando se detecta un osbtáculo
 bool fin = false;
 
+
 //---------------------------------------------------------------------------------------------------------------------------------
+
+
+//--Función para normalizar ya que la fórmula de la posición necesita que cada sensor
+//  valga 0 cuando ve blanco y 1 cuando ve negro, y analogRead no devuelve eso
+float normalize(int lectura) {
+  float v = (float)(lectura - BLANCO) / (NEGRO - BLANCO); //--> "Movemos" el origen donde el blanco pasa a ser 0 y el negro 1
+  return constrain(v, 0.0, 1.0); //--> LIMITA A v AL RANGO ENTRE 0 Y 1
+}
+
+
+//---------------------------------------------------------------------------------------------------------------------------------
+
 
 
 //--FUNCIÓN DE INICIO
@@ -77,7 +98,7 @@ void setup() {
         line += c; // si no es salto de línea, añado la letra
       }
     }
-}
+  }
 
 }
 
@@ -94,9 +115,18 @@ void loop() {
   digitalWrite(TRIG_PIN, LOW);
 
   //--Leer el pulso de duración y la distancia
-  duration = pulseIn(ECHO_PIN, HIGH);
-  distance = (duration * V_SOUND_AIR) / 2.0f; 
-  digitalWrite(PIN_Motor_STBY, HIGH); //--> Enable, activa los motores
+  duration = pulseIn(ECHO_PIN, HIGH, 6000); //--> Máximo 6 ms de espera
+  if (duration == 0){
+    distance = 999;
+  }
+  else{
+    distance = (duration * V_SOUND_AIR) / 2.0f; //--> Solo si llega la señal calculamos la distancia
+  }
+
+
+  //--Enable, activa los motores
+  digitalWrite(PIN_Motor_STBY, HIGH);
+
 
   if (comienzo == false){
     Serial.println("START_LAP"); //--> Inicio de la vuelta
@@ -105,23 +135,34 @@ void loop() {
   }
   
   //--Infrarrojos
-  int izq = analogRead(PIN_ITR20001_LEFT);
-  int cen = analogRead(PIN_ITR20001_MIDDLE);
-  int der = analogRead(PIN_ITR20001_RIGHT);
+  float izq = normalize(analogRead(PIN_ITR20001_LEFT));
+  float cen = normalize(analogRead(PIN_ITR20001_MIDDLE));
+  float der = normalize(analogRead(PIN_ITR20001_RIGHT));
 
-  //--Variables de condición para detectar la línea negra (que supere el umbral)
-  bool izqNegro = izq > UMBRAL_INFRARROJO;
-  bool cenNegro = cen > UMBRAL_INFRARROJO;
-  bool derNegro = der > UMBRAL_INFRARROJO;
 
-  bool hayLinea = izqNegro || cenNegro || derNegro;
+  //--PARA CORREGIR DESVIACIÓN (Aplicamos el P de un PID)
 
-  
+  //--Media ponderada para calcular el punto en el que está concentrado el negro
+  float suma = izq + cen + der;
+  float posicion = 0;
 
-  Serial.print("Distance: ");
-  Serial.print(distance, 2);//--> Muestra 2 decimales para mayor exactitud
-  Serial.println(" cm");
+  //bool hayLinea = izqNegro || cenNegro || derNegro;
+  bool hayLinea = suma > 0.3; //--> Si la linea entre todos los sensores suman algo de negro
 
+  if (hayLinea){
+    posicion = (-1.0 * izq + 0.0 * cen + 1.0 * der) / suma; //--> Solo se calcula si hay línea
+  }
+
+  //--Definimos el error que dice cuánto se desvía de la línea del centro
+  float error = posicion; //--> Se calcula en cada vuelta
+  float correccion = Kp * error;
+
+  //--APLICAMOS LA CORRECCIÓN DE LA DESVIACIÓN pero entre el rango de 0 a 255 porque es lo que admite analogWrite
+  int izqCorregida = constrain(VEL + correccion, 0, 255); 
+  int derCorregida = constrain(VEL - correccion, 0, 255);
+
+
+  //--Si no ha llegado al final, gestionar todo el funcionamiento
   if(fin == false){
 
     if (hayLinea) {
@@ -144,49 +185,26 @@ void loop() {
       digitalWrite(PIN_Motor_BIN_1, LOW);
       analogWrite(PIN_Motor_PWMB, 0);    
 
-      // Fin del circuito
+      //--Fin del circuito
       Serial.println("END_LAP");
       fin = true; 
     }
-    
-    //--Condiciones para que si detecta la línea se mueva
 
-    if(obstaculo == false){ // Si hay un obstaculo delante dejamos de comprobar si hay linea
 
-      //--GIRO IZQUIERDA
-      if (cenNegro == true){
+    //--Si no detecta algún obstáculo, mover el coche en función de la curva de la línea
+    if(obstaculo == false){ //--> Si hay un obstaculo delante dejamos de comprobar si hay linea
+
+      if (hayLinea) { //--> Si detecta la línea, se aplica directamente la corrección del giro
         //--Right Side
         digitalWrite(PIN_Motor_AIN_1, HIGH);
-        analogWrite(PIN_Motor_PWMA, VEL);
+        analogWrite(PIN_Motor_PWMA, derCorregida);
         //--Left Side
         digitalWrite(PIN_Motor_BIN_1, HIGH);
-        analogWrite(PIN_Motor_PWMB, VEL);
+        analogWrite(PIN_Motor_PWMB, izqCorregida);
       }
 
-      //--RECTO
-      else if (izqNegro == true){
-        //--Right Side
-        digitalWrite(PIN_Motor_AIN_1, HIGH);
-        analogWrite(PIN_Motor_PWMA, VEL);
-        //--Left Side
-        digitalWrite(PIN_Motor_BIN_1, LOW);
-        analogWrite(PIN_Motor_PWMB, 0);
-      }
-
-      //--GIRO DERECHA
-      else if (derNegro == true){
-        //--Right Side
-        digitalWrite(PIN_Motor_AIN_1, LOW);
-        analogWrite(PIN_Motor_PWMA, 0);
-        //--Left Side
-        digitalWrite(PIN_Motor_BIN_1, HIGH);
-        analogWrite(PIN_Motor_PWMB, VEL);
-      }
-
-      //--NO HAY LINEA
+      //--NO HAY LINEA, parar
       else{
-        //Serial.println("LINE_LOST"); 
-
         //--Right Side
         digitalWrite(PIN_Motor_AIN_1, LOW);
         analogWrite(PIN_Motor_PWMA, 0);
@@ -194,9 +212,10 @@ void loop() {
         digitalWrite(PIN_Motor_BIN_1, LOW);
         analogWrite(PIN_Motor_PWMB, 0);
       }
-
     }
+
   }
 
 }
+
 
