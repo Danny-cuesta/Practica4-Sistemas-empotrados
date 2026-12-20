@@ -81,6 +81,7 @@ void loop() {
     }
   }
 
+  //--ENVIAR CADA PING cada 4 s
   if(millis() - ultimo_ping >= 4000 && vuelta == true){
     ultimo_ping = millis(); // Actualizamos el valor del último ping
     sendTime("PING", millis() - inicio_circuito); // Mandamos el tiempo actual a la función
