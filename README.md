@@ -74,6 +74,18 @@ Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/ffb65acd-f959-4d88-8ebc-8fc1192719a4" />
 
 
+### Prueba 4 - Fallida:
+*insertar video* 
+
+<img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/1b47015d-4999-4918-99f6-24bc3df0c7fc" />
+
+
+
+### Prueba 3 - Error de giro, pero completado:
+*insertar video* 
+
+<img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/485d2661-89c7-46f7-8884-58a16b476f44" />
+
 
 
 
