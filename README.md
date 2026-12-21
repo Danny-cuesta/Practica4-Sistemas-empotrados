@@ -104,6 +104,14 @@ https://github.com/user-attachments/assets/5a1ab0e9-cb6c-4ae3-99a8-7574fa23c9fb
 Realiza la vuelta entera al tiempo, pero se confunde al girar.
 
 
+### Otra prueba alternativa:
+*insertar video*
+
+<img width="368" height="352" alt="image" src="https://github.com/user-attachments/assets/f55e2ef5-8b34-4794-a609-dfeb59a31b18" />
+
+En este caso, hemos probado a subirle la velocidad y el kp (la constante del PID, P en nuestro caso), y tras algunos fracasos este ensayo ha ido mucho mejor de velocidad y recorrido, pero no nos arriesgaremos con este código, por tanto lo tenemos como segunda alternativa.
+
+
 ## CONCLUSIONES
 
 Después de probar con el mismo código varias veces (más de las que están publicadas), hemos llegado a la conclusión que en ocasiones (la mayoría) el coche funciona perfectamente, hace la vuelta en menos de 20 segundos, 11.5 de media y corrige las desviaciones de la línea por lo que el algoritmo se cumple.  
