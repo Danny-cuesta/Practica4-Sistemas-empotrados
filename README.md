@@ -81,7 +81,7 @@ Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito 
 
 
 
-### Prueba 3 - Error de giro, pero completado:
+### Prueba 5 - Error de giro, pero completado:
 *insertar video* 
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/485d2661-89c7-46f7-8884-58a16b476f44" />
