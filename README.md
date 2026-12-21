@@ -105,7 +105,8 @@ Realiza la vuelta entera al tiempo, pero se confunde al girar.
 
 
 ### Otra prueba alternativa:
-*insertar video*
+
+https://github.com/user-attachments/assets/ba720845-6cd8-49a2-8db4-60644ff6e8ae
 
 <img width="368" height="352" alt="image" src="https://github.com/user-attachments/assets/f55e2ef5-8b34-4794-a609-dfeb59a31b18" />
 
