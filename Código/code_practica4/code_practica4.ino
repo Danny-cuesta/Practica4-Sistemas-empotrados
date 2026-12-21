@@ -10,7 +10,8 @@
 #define PIN_Motor_STBY 3 //--> Enable/Disable motor control
                          //       HIGH: motor control enabled
                          //       LOW: motor control disabled
-#define VEL 60 //--> Velocidad de los motores
+#define VEL 135 //--> Velocidad de los motores
+#define VEL_BUSQUEDA 90 //--> Velocidad del giro cuando pierde la línea (va más lento)
 // Group A Motors (Right Side)
 #define PIN_Motor_AIN_1 7 //--> Digital output. HIGH: Forward, LOW: Backward
 #define PIN_Motor_PWMA 5 //--> Analog output [0-255]. It provides speed
@@ -35,7 +36,7 @@
 #define NEGRO  990 
 
 //--Para controlar el error
-float Kp = 60;
+float Kp = 90;
 float ultimoError = 0; //--> Sirve para saber hacia qué lado se perdió la línea
 
 
@@ -53,6 +54,8 @@ bool listo = false;   //--> ¿ya me han dicho READY?
 bool obstaculo = false; //--> Cambia cuando se detecta un osbtáculo
 bool fin = false;
 
+//--Array para almacenar el color de cada LED (aunque solo hay uno)
+CRGB leds[NUM_LEDS];
 
 //---------------------------------------------------------------------------------------------------------------------------------
 
@@ -62,6 +65,29 @@ bool fin = false;
 float normalize(int lectura) {
   float v = (float)(lectura - BLANCO) / (NEGRO - BLANCO); //--> "Movemos" el origen donde el blanco pasa a ser 0 y el negro 1
   return constrain(v, 0.0, 1.0); //--> LIMITA A v AL RANGO ENTRE 0 Y 1
+}
+
+
+//--Función general para mover el coche
+void mover(int velIzq, int velDer){
+  //--Right Side
+  if (velDer >= 0) {
+    digitalWrite(PIN_Motor_AIN_1, HIGH); //--> Mueve la rueda derecha hacia delante
+  }
+  else {
+    digitalWrite(PIN_Motor_AIN_1, LOW); //--> Hacia atrás
+  } 
+  analogWrite(PIN_Motor_PWMA, abs(velDer)); //--> Sirve para controlar cuánta velocidad aplica el motor (lo mismo para la izquierda)
+
+  //--Left Side
+  if (velIzq >= 0) {
+    digitalWrite(PIN_Motor_BIN_1, HIGH); //--> Mueve la rueda izquierda hacia delante
+  }
+  else {
+    digitalWrite(PIN_Motor_BIN_1, LOW); //--> Hacia atrás
+  } 
+  analogWrite(PIN_Motor_PWMB, abs(velIzq));
+
 }
 
 
@@ -84,6 +110,10 @@ void setup() {
   pinMode(ECHO_PIN, INPUT);
   
   digitalWrite(TRIG_PIN, LOW);
+
+  //--Inicializamos el led y ajustamos el brillo
+  FastLED.addLeds<NEOPIXEL, PIN_RBGLED>(leds, NUM_LEDS);
+  FastLED.setBrightness(20);
 
   //--Bucle para detectar cuando se ejecuta el esp32 y que se pueda imprimir el mensaje de inicio
   while (!listo) {                     
@@ -157,9 +187,10 @@ void loop() {
   float error = posicion; //--> Se calcula en cada vuelta
   float correccion = Kp * error;
 
-  //--APLICAMOS LA CORRECCIÓN DE LA DESVIACIÓN pero entre el rango de 0 a 255 porque es lo que admite analogWrite
-  int izqCorregida = constrain(VEL + correccion, 0, 255); 
-  int derCorregida = constrain(VEL - correccion, 0, 255);
+  //--APLICAMOS LA CORRECCIÓN DE LA DESVIACIÓN pero entre el rango de -255 a 255 porque es lo que admite analogWrite
+  //  (Ponemos -255 en vez de 0 para que admita los valores negativos, para la velocidad hacia la izquierda)
+  int izqCorregida = constrain(VEL + correccion, -255, 255); 
+  int derCorregida = constrain(VEL - correccion, -255, 255);
 
 
   //--Si no ha llegado al final, gestionar todo el funcionamiento
@@ -167,8 +198,12 @@ void loop() {
 
     if (hayLinea) {
       lineaPerdida = false; //--> Detecta la línea
+      leds[0] = CRGB(0, 255, 0);   //--> Verde
+      FastLED.show(); //--> Enciende el led
     }
     else if (!lineaPerdida) {    //--> La pierde
+      leds[0] = CRGB(255, 0, 0);   //--> Rojo
+      FastLED.show();
       Serial.println("LINE_LOST");
       lineaPerdida = true;
     }
@@ -195,27 +230,23 @@ void loop() {
     if(obstaculo == false){ //--> Si hay un obstaculo delante dejamos de comprobar si hay linea
 
       if (hayLinea) { //--> Si detecta la línea, se aplica directamente la corrección del giro
-        //--Right Side
-        digitalWrite(PIN_Motor_AIN_1, HIGH);
-        analogWrite(PIN_Motor_PWMA, derCorregida);
-        //--Left Side
-        digitalWrite(PIN_Motor_BIN_1, HIGH);
-        analogWrite(PIN_Motor_PWMB, izqCorregida);
+        mover(izqCorregida, derCorregida);
+
+        ultimoError = error; //--> Actualizar ultimo error (lo guardamos por si perdemos la línea)
       }
 
-      //--NO HAY LINEA, parar
+      //--NO HAY LINEA
       else{
-        //--Right Side
-        digitalWrite(PIN_Motor_AIN_1, LOW);
-        analogWrite(PIN_Motor_PWMA, 0);
-        //--Left Side
-        digitalWrite(PIN_Motor_BIN_1, LOW);
-        analogWrite(PIN_Motor_PWMB, 0);
+        if (ultimoError > 0){ //--> El ultimo error indica que giró a la derecha, buscar la línea por ahí
+          mover(VEL_BUSQUEDA, -VEL_BUSQUEDA); //--> Gira a la derecha
+        }
+        else{
+          mover(-VEL_BUSQUEDA, VEL_BUSQUEDA); //--> Girar a la izquierda
+        }
       }
     }
 
   }
 
 }
-
 
