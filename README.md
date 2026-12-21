@@ -13,7 +13,7 @@ Por último también debe detercar obstáculos, dicho obstáculo será el final 
 • Ultrasonidos  
 • Motores x4 (por cada rueda)  
 • Infrarrojos  
-• ESP32 CAM con Wi-Fi y Bluetooth
+• ESP32 CAM con Wi-Fi y Bluetooth  
 (El coche también contiene giroscopio y más sensores extras, pero no son imprescindibles para el funcionamiento de esta práctica).
 
 ## DETALLES DEL CÓDIGO 
