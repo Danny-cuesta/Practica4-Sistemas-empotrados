@@ -56,6 +56,10 @@ Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito 
 
 
 ## VIDEOS Y PRUEBAS DEL FUNCIONAMIENTO
+### Prueba 1:
+
+* insetar video *  
+<img width="732" height="761" alt="image" src="https://github.com/user-attachments/assets/c1661232-4907-499c-a72e-ff7dec4fffc0" />
 
 
 
