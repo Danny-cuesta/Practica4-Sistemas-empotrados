@@ -47,8 +47,8 @@ long duration  = 0;
 bool comienzo = false; //--> El robot aún no ha empezado a moverse
 bool lineaPerdida = false;
 
-String line = "";      //--> Aquí voy juntando las letras que llegan
-bool listo = false;   //--> ¿ya me han dicho READY?
+String line = ""; //--> Aquí voy juntando las letras que llegan
+bool listo = false; //--> Para saber si el esp32 está listo
 
 bool fin = false;
 
@@ -118,12 +118,12 @@ void setup() {
     if (Serial.available()) { 
       char c = Serial.read(); 
 
-      if (c == '\n') { // ¿es el salto de línea? → fin de la palabra
-        line.trim(); // limpio espacios y el '\r'
-        if (line == "READY") listo = true;// ¿la palabra es READY? → salgo del bucle
-        line = ""; // vacío para empezar de cero
+      if (c == '\n') { //--> Si hay salto de línea es porque se ha acabado la palabra
+        line.trim(); //--> Limpia espacios y el '\r'
+        if (line == "READY") listo = true;
+        line = ""; //--> vacío para empezar de cero
       } else {
-        line += c; // si no es salto de línea, añado la letra
+        line += c; //--> si no hay salto de línea, añado la siguiente letra
       }
     }
   }
@@ -239,4 +239,3 @@ void loop() {
   }
 
 }
-
