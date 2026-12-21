@@ -88,6 +88,11 @@ Vamos a poner algunos videos de las pruebas de funcionamiento de nuestro algorit
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/485d2661-89c7-46f7-8884-58a16b476f44" />
 
+Realiza la vuelta entera al tiempo, pero se confunde al girar.
+
+
+## CONCLUSIONES
+
 
 
 
