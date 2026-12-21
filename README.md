@@ -33,7 +33,7 @@ Mediante el sensor de ultrasonidos, detectará los obstáculos.
 Hemos implementado la parte **P** del algoritmo **PID** para que el coche gire en función de lo que se ha desviado de la línea, es decir, su error. Debe realizar un giro PROPORCIONAL a su desviación, esto sirve para que el coche vaya mucho más fluido y que él, autónomamente, sea capaz de corregir los errores de movimiento.
 
 Por otro lado, el robot debe tener el led verde encendido en todo momento y si pierde la línea tendrá que ponerse en rojo.
-
+ 
 ### MENSAJES REALIZADOS
 
 Todo evento que le pase al coche o lo que detecte, lo comunicará por mensaje desde el código del Arduino al Esp32, mediante la **comunicación Serial** y también necesitamos la **comunicación IoT** con MQTT para que los mensajes se envíen desde la terminal (que funcionará como servidor) y que el coche se pueda comunicar desconectado.
@@ -45,7 +45,7 @@ Al inicio de la vuelta manda un mensaje de que ha comenzado el circuito, lo mand
 **- OBSTÁCULO DETECTADO**  
 Cuando detecta algo a menos de 10 cm, se para y manda un mensaje para avisar al servidor.
 
-
+ 
 **- LÍNEA PERDIDA**  
 Avisa cuando pierde la línea y en nuestro caso, se para.
 
