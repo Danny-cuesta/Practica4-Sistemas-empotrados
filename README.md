@@ -83,12 +83,16 @@ https://github.com/user-attachments/assets/f9321eda-e925-4793-94b0-9ee4b48c0596
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/ffb65acd-f959-4d88-8ebc-8fc1192719a4" />
 
+En estas prueba funciona correectamente.
+
 
 ### Prueba 4 - Fallida:
 
 https://github.com/user-attachments/assets/d1dc0d4c-2583-4ed9-8160-b1301672f8c2
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/1b47015d-4999-4918-99f6-24bc3df0c7fc" />
+
+Se ha bloqueado al perder la línea.
 
 
 ### Prueba 5 - Error de giro, pero completado:
