@@ -98,6 +98,9 @@ Realiza la vuelta entera al tiempo, pero se confunde al girar.
 
 ## CONCLUSIONES
 
+Después de probar con el mismo código varias veces (más de las que están publicadas), hemos llegado a la conclusión que en ocasiones (la mayoría) el coche funciona perfectamente, hace la vuelta en menos de 20 segundos, 11.5 de media y corrige las desviaciones de la línea por lo que el algoritmo se cumple.  
+En otras ocasiones, en las curvas críticas, el coche da media vuelta y trata de seguir la línea por el otro lado o da vueltas tratando de buscarla por lo que pierde tiempo o se queda en bucle.
 
+En conclusión, consideramos que es un algoritmo bueno y que es capaz de funcionar, pero no es 100 % estable, ya que hay veces en las que se bloquea o toma otro camino (en este caso sería resolutivo igualmente ya que está tratando de seguir de alguna otra forma).
 
 
