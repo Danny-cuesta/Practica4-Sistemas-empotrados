@@ -47,7 +47,7 @@ Al inicio de la vuelta manda un mensaje de que ha comenzado el circuito, lo mand
 
 
 **- OBSTÁCULO DETECTADO**  
-Cuando detecta algo a menos de 10 cm, se para y manda un mensaje para avisar al servidor.
+Cuando detecta algo a menos de 8 cm, se para y manda un mensaje para avisar al servidor.
 
  
 **- LÍNEA PERDIDA**  
