@@ -10,7 +10,7 @@
 #define PIN_Motor_STBY 3 //--> Enable/Disable motor control
                          //       HIGH: motor control enabled
                          //       LOW: motor control disabled
-#define VEL 135 //--> Velocidad de los motores
+#define VEL 140 //--> Velocidad de los motores
 #define VEL_BUSQUEDA 90 //--> Velocidad del giro cuando pierde la línea (va más lento)
 // Group A Motors (Right Side)
 #define PIN_Motor_AIN_1 7 //--> Digital output. HIGH: Forward, LOW: Backward
@@ -24,8 +24,7 @@
 #define PIN_ITR20001_LEFT   A2
 #define PIN_ITR20001_MIDDLE A1  
 #define PIN_ITR20001_RIGHT  A0
-#define UMBRAL_INFRARROJO 450 //--> Límite definido por nosotras para que detecte la línea
-#define UMBRAL_NORM 0.41 //--> Umbral normalizado entre 0 y 1
+#define UMBRAL_LINEA 0.3 //--> Umbral para comprobar si detecta algo de negro entre los tres sensores
 
 //--SENSOR ULTRASONIDOS
 #define TRIG_PIN 13  
@@ -51,7 +50,6 @@ bool lineaPerdida = false;
 String line = "";      //--> Aquí voy juntando las letras que llegan
 bool listo = false;   //--> ¿ya me han dicho READY?
 
-bool obstaculo = false; //--> Cambia cuando se detecta un osbtáculo
 bool fin = false;
 
 //--Array para almacenar el color de cada LED (aunque solo hay uno)
@@ -176,8 +174,7 @@ void loop() {
   float suma = izq + cen + der;
   float posicion = 0;
 
-  //bool hayLinea = izqNegro || cenNegro || derNegro;
-  bool hayLinea = suma > 0.3; //--> Si la linea entre todos los sensores suman algo de negro
+  bool hayLinea = suma > UMBRAL_LINEA; //--> Si la linea entre todos los sensores suman algo de negro
 
   if (hayLinea){
     posicion = (-1.0 * izq + 0.0 * cen + 1.0 * der) / suma; //--> Solo se calcula si hay línea
@@ -196,29 +193,12 @@ void loop() {
   //--Si no ha llegado al final, gestionar todo el funcionamiento
   if(fin == false){
 
-    if (hayLinea) {
-      lineaPerdida = false; //--> Detecta la línea
-      leds[0] = CRGB(0, 255, 0);   //--> Verde
-      FastLED.show(); //--> Enciende el led
-    }
-    else if (!lineaPerdida) {    //--> La pierde
-      leds[0] = CRGB(255, 0, 0);   //--> Rojo
-      FastLED.show();
-      Serial.println("LINE_LOST");
-      lineaPerdida = true;
-    }
-
-    //--Si detecta un obstáculo, se para
+    //--SI DETECTA UN OBSTÁCULO, se para
     if(distance < 8){
-      obstaculo = true;
       Serial.print("OBSTACLE_DETECTED:");
       Serial.println(distance);
-      //--Right Side
-      digitalWrite(PIN_Motor_AIN_1, LOW);
-      analogWrite(PIN_Motor_PWMA, 0);
-      //--Left Side
-      digitalWrite(PIN_Motor_BIN_1, LOW);
-      analogWrite(PIN_Motor_PWMB, 0);    
+      
+      mover(0, 0);   
 
       //--Fin del circuito
       Serial.println("END_LAP");
@@ -226,24 +206,34 @@ void loop() {
     }
 
 
-    //--Si no detecta algún obstáculo, mover el coche en función de la curva de la línea
-    if(obstaculo == false){ //--> Si hay un obstaculo delante dejamos de comprobar si hay linea
+    //--SI DETECTA LA LÍNEA
+    else if (hayLinea) {
+      lineaPerdida = false; //--> Detecta la línea
+      leds[0] = CRGB(0, 255, 0); //--> Verde
+      FastLED.show(); //--> Enciende el led
 
-      if (hayLinea) { //--> Si detecta la línea, se aplica directamente la corrección del giro
-        mover(izqCorregida, derCorregida);
+      mover(izqCorregida, derCorregida); //--> Mover el coche en función de su desviación en la línea
 
-        ultimoError = error; //--> Actualizar ultimo error (lo guardamos por si perdemos la línea)
+      ultimoError = error; //--> Actualizar ultimo error (lo guardamos por si perdemos la línea)      
+    }
+
+
+    //--SI NO DETECTA NI LÍNEA NI OBSTÁCULO
+    else {
+      if (!lineaPerdida){
+        leds[0] = CRGB(255, 0, 0); //--> Rojo
+        FastLED.show();
+        Serial.println("LINE_LOST");
+        lineaPerdida = true;
       }
 
-      //--NO HAY LINEA
+      if (ultimoError > 0){ //--> El ultimo error indica que giró a la derecha, buscar la línea por ahí
+        mover(VEL_BUSQUEDA, -VEL_BUSQUEDA); //--> Gira a la derecha
+      }
       else{
-        if (ultimoError > 0){ //--> El ultimo error indica que giró a la derecha, buscar la línea por ahí
-          mover(VEL_BUSQUEDA, -VEL_BUSQUEDA); //--> Gira a la derecha
-        }
-        else{
-          mover(-VEL_BUSQUEDA, VEL_BUSQUEDA); //--> Girar a la izquierda
-        }
+        mover(-VEL_BUSQUEDA, VEL_BUSQUEDA); //--> Girar a la izquierda
       }
+
     }
 
   }
