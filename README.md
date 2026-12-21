@@ -59,7 +59,7 @@ Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito 
 ### Prueba 1:
 
 * insetar video *  
-<img width="432" height="461" alt="image" src="https://github.com/user-attachments/assets/c1661232-4907-499c-a72e-ff7dec4fffc0" />
+<img width="232" height="261" alt="image" src="https://github.com/user-attachments/assets/c1661232-4907-499c-a72e-ff7dec4fffc0" />
 
 
 
