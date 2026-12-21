@@ -63,5 +63,11 @@ Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito 
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/2445928b-cdfa-47b5-a8e9-dce8686e08fb" />
 
+### Video 2:
+*insertar video* 
+
+<img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/55d69801-c13f-4188-9384-9631a3c243ee" />
+
+
 
 
