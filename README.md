@@ -62,29 +62,34 @@ Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito 
 Vamos a poner algunos videos de las pruebas de funcionamiento de nuestro algoritmo con una captura de pantalla de la distancia a la que se quedó el coche del obstáculo al finalizar y la duración de su vuelta para comparar cada uno.
 
 ### Prueba 1:
-*insertar video*  
+
+https://github.com/user-attachments/assets/5627457f-45c6-4db8-8733-f35caa724c13
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/2445928b-cdfa-47b5-a8e9-dce8686e08fb" />
 
 ### Prueba 2:
-*insertar video* 
+
+https://github.com/user-attachments/assets/225c005c-a770-4e11-9a6b-509eb04c34a2
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/55d69801-c13f-4188-9384-9631a3c243ee" />
 
 ### Prueba 3:
-*insertar video* 
+
+https://github.com/user-attachments/assets/f9321eda-e925-4793-94b0-9ee4b48c0596
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/ffb65acd-f959-4d88-8ebc-8fc1192719a4" />
 
 
 ### Prueba 4 - Fallida:
-*insertar video* 
+
+https://github.com/user-attachments/assets/d1dc0d4c-2583-4ed9-8160-b1301672f8c2
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/1b47015d-4999-4918-99f6-24bc3df0c7fc" />
 
 
 ### Prueba 5 - Error de giro, pero completado:
-*insertar video* 
+
+https://github.com/user-attachments/assets/5a1ab0e9-cb6c-4ae3-99a8-7574fa23c9fb
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/485d2661-89c7-46f7-8884-58a16b476f44" />
 
