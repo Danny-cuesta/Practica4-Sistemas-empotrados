@@ -29,7 +29,8 @@ Los distintos mensajes están separados por funciones dependiendo de si dicho me
 
 ### • ARDUINO
 Primero verificamos si se ha conectado correctamente el Esp32, después mandamos un Serial.print con el inicio de vuelta para que el otro código pueda montar el mensaje.  
-Por otro lado, mediante los tres sensores infra-rojos de la parte de abajo, detecta la línea, si por ejemplo la detecta por el sendor izquierdo, deberá activa los motores de las ruedas derechas y parar los de la izquierda para que realice el giro correcto, lo mismo con el giro contrario, pero al revés, y si detecta la línea por el sensor central, se activarán los motores de todas las ruedas.  
+Por otro lado, mediante los tres sensores infra-rojos de la parte de abajo, detecta la línea, y definimos una función a parte donde se activarán los motores de las ruedas izquierdas o derechas en función de la velocidad que le llegue de cada una.  
+Por otro lado, en el loop mientras no llegue al final, evaluaremos cada situación; cuando detecta un obstáculo se para, cuando detecta la línea la seguirá y en función de su desviación, corregirá el giro, y por último si no detecta ni línea ni obstáculo tratará de buscarla desde el último "error", es decir, donde perdió la línea.  
 Mediante el sensor de ultrasonidos, detectará los obstáculos.
 
 **ALGORITMO SIGUE LÍNEAS - P**  
