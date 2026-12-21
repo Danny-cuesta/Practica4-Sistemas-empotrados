@@ -6,8 +6,8 @@
 #define TXD2 4
 
 //--Constantes necesarias para conectarse a la red
-const char* ssid = "DIGIFIBRA-xGyF";
-const char* password = "FtdHxfuKbk";
+const char* ssid = "Xiaomi_Cris_Danny";
+const char* password = "chookity pah";
 const char* TOPIC = "/SETR/2026/14/";
 
 WiFiClient wifi;
@@ -18,7 +18,7 @@ const char* TEAM_ID   = "14";
 
 String line = ""; //--> Variable para procesar la palabra que llegue por el Serial monitor y montar un mensaje u otro
 bool avisado = false; // --> Avisa cuando el esp32 está preparado
-bool vuelta = false; // ¿El coche está actualmente en una vuelta?
+bool vuelta = false; // --> Para saber si el coche está actualmente en una vuelta
 
 //--Para saber cuando comienza y acaba el circuito
 unsigned long inicio_circuito;
@@ -73,6 +73,7 @@ void loop() {
     char c = Serial2.read(); //--> Guardar el caracter que reciba en cada vuelta
 
     if (c == '\n') { //--> Si es un salto de línea, se ha llegado al final
+      line.trim();
       procesarLinea(line);
       line = ""; //--> Fin de la linea
     }
@@ -81,10 +82,9 @@ void loop() {
     }
   }
 
-  //--ENVIAR CADA PING cada 4 s
   if(millis() - ultimo_ping >= 4000 && vuelta == true){
-    ultimo_ping = millis(); // Actualizamos el valor del último ping
-    sendTime("PING", millis() - inicio_circuito); // Mandamos el tiempo actual a la función
+    ultimo_ping = millis(); // --> Actualizamos el valor del último ping
+    sendTime("PING", millis() - inicio_circuito); // --> Mandamos el tiempo actual a la función
   }
 
 }
@@ -102,24 +102,24 @@ void procesarLinea(String word){
   if (word == "START_LAP"){
     inicio_circuito = millis();
     ultimo_ping = millis();
-    vuelta = true; // Comenzamos la vuelta (empezamos a enviar pings)
+    vuelta = true; // --> Comenzamos la vuelta (empezamos a enviar pings)
     sendSimple("START_LAP");
-    sendTime("PING", 0); // Pasamos directamente el numero cero porque la vuelta no empieza exactamente en el segundo cero (hay un desfase)
+    sendTime("PING", 0); // --> Pasamos directamente el numero 0 porque la vuelta no empieza exactamente en el segundo 0 (hay un desfase)
   }
 
   //--MENSAJE DE FIN DE LA VUELTA
   else if(word == "END_LAP"){
     duracion_circuito = millis() - inicio_circuito;
-    vuelta = false; // Para que el loop sepa que tiene que dejar de enviar pings (hemos acabado la vuelta)
+    vuelta = false; // --> Para que el loop sepa que tiene que dejar de enviar pings (hemos acabado la vuelta)
     sendTime("END_LAP", duracion_circuito);
   }
 
   //--MENSAJE DE OBSTÁCULO DETECTADO
   else if(word.startsWith("OBSTACLE_DETECTED")){
-    int pos = word.indexOf(':');      // posición del ':' dentro del texto
-    String resto = word.substring(pos + 1);  // todo lo que hay después del ':'
-    float n = resto.toFloat();         // ahora es un número de verdad
-    sendDistance(n); // n es la distancia en float
+    int pos = word.indexOf(':'); // --> posición del ':' dentro del texto
+    String resto = word.substring(pos + 1); // --> todo lo que hay después del ':'
+    float n = resto.toFloat(); // --> ahora es un número de verdad
+    sendDistance(n); // --> n es la distancia en float
   }
 
   //--MENSAJE DE LÍNEA PERDIDA
