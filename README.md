@@ -25,7 +25,7 @@ Tenemos dos códigos, el del **Esp32**, donde estará toda la conexión por **Wi
 Definimos todas las constantes necesarias para conectarnos a la red. Para la comunicación con el arduino necesitamos Serial2.  
 Por otro lado, en el bucle loop, comprobamos si se ha conectado, y verificamos constantemente si le han llegado caracteres desde el arduino por el serial monitor, procesa la palabra y en función del comando que se trate, mandamos un mensaje u otro por el MQTT (a la terminal). 
 
-Los distintos mensajes están separados por funciones dependiendo de si dicho mensaje contiene valores extra como tiempo o distancia o de si es simple.
+Los distintos mensajes están separados por funciones dependiendo de si dicho mensaje contiene valores extra, como tiempo o distancia, o de si es simple.
 
 ### • ARDUINO
 Primero verificamos si se ha conectado correctamente el Esp32, después mandamos un Serial.print con el inicio de vuelta para que el otro código pueda montar el mensaje.  
