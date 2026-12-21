@@ -58,6 +58,9 @@ Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito 
 
 
 ## VIDEOS Y PRUEBAS DEL FUNCIONAMIENTO
+
+Vamos a poner algunos videos de las pruebas de funcionamiento de nuestro algoritmo con una captura de pantalla de la distancia a la que se quedó el coche del obstáculo al finalizar y la duración de su vuelta para comparar cada uno.
+
 ### Prueba 1:
 *insertar video*  
 
@@ -78,7 +81,6 @@ Cuando ha detectado un obstáculo, lo toma como que ya ha terminado el circuito 
 *insertar video* 
 
 <img width="350" height="365" alt="image" src="https://github.com/user-attachments/assets/1b47015d-4999-4918-99f6-24bc3df0c7fc" />
-
 
 
 ### Prueba 5 - Error de giro, pero completado:
