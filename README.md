@@ -6,7 +6,7 @@ Realizado por Cristina Tenezaca y Daniela Cuesta.
 El propósito de esta práctica es programar un coche que siga una línea y la recorra lo más rápido posible, si el robot pierde la línea, deberá parar o buscarla para volver a ella. Se utilizará la comunicación serie entre ESP32 y Arduino UNO y la comunicación IoT a través de MQTT.  
 Por último también debe detercar obstáculos, dicho obstáculo será el final del circuito. 
 
-## SENSORES Y MATERIALES UTILIZADOS
+## SENSORES Y MATERIALES UTILIZADOS 
   
 • Arduino UNO  
 • Led RGB  
