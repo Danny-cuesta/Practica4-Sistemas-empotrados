@@ -46,7 +46,7 @@ Todo evento que le pase al coche o lo que detecte, lo comunicará por mensaje de
 Al inicio de la vuelta manda un mensaje de que ha comenzado el circuito, lo manda una única vez por vuelta, hasta que vuelve a empezar.
 
 
-**- OBSTÁCULO DETECTADO**  
+**- OBSTÁCULO DETECTADO**   
 Cuando detecta algo a menos de 8 cm, se para y manda un mensaje para avisar al servidor.
 
  
