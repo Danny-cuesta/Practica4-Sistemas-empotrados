@@ -7,7 +7,7 @@ El propósito de esta práctica es programar un coche que siga una línea y la r
 Por último también debe detercar obstáculos, dicho obstáculo será el final del circuito. 
 
 ## SENSORES Y MATERIALES UTILIZADOS 
-  
+   
 • Arduino UNO  
 • Led RGB  
 • Ultrasonidos  
